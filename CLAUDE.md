@@ -1,0 +1,129 @@
+# CLAUDE.md — Konteks Proyek Tugas Akhir (baca dulu sebelum menulis kode)
+
+## Identitas
+- **Judul:** Peningkatan Performa Model Voting Ensemble SVM-KNN untuk Prediksi Penyakit Parkinson Berbasis Penghapusan Noise dan Penyeimbangan Kelas
+- **Mahasiswa:** Adrian Jastin Prayoga (Jaypee), NIM 103052330027, S1 Sains Data, Telkom University
+- **Pembimbing:** Dr. Nur Ghaniaviyanto Ramadhan (P1), Dr. Fhira Nhita (P2)
+- Proposal sudah final. **Jangan mengubah keputusan metode di bawah tanpa bertanya dulu ke Jaypee.**
+
+## Cara berkomunikasi
+- Bahasa Indonesia, sederhana, ringkas. Jaypee sering minta "jelaskan sesederhana mungkin".
+- Jelaskan setiap kode yang ditulis (apa fungsinya, kenapa perlu), karena Jaypee harus bisa menjelaskannya saat sidang.
+- Kerjakan bertahap, ikuti urutan flowchart. Satu tahap selesai dan dicek dulu, baru lanjut.
+- Lingkungan: Windows, VS Code, PowerShell, `.venv` (Python 3.12), folder di OneDrive.
+
+## Data (UCI Parkinsons)
+- 195 rekaman, 22 fitur akustik, kolom `name` (contoh `phon_R01_S01_1`) dan `status` (1 = Parkinson, 0 = sehat).
+- 147 Parkinson : 48 sehat (3,06:1). Kelas positif = Parkinson (1).
+- **32 subjek** (24 Parkinson, 8 sehat). Kode subjek diambil dari `name` dengan regex `_(S\d+)_`. Kodenya S01..S50, tidak berurutan.
+  Dokumentasi UCI menyebut 31 subjek, tetapi data memuat 32 kode unik. Penelitian memakai 32.
+- Tidak ada missing value. Kolom `name` bukan fitur, hanya sumber kode subjek.
+
+## Keputusan metode (WAJIB diikuti)
+1. **Validasi: Repeated Nested Stratified Group CV.**
+   - Outer: `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)`, groups = subjek.
+   - Inner: `StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=seed)` di dalam outer train saja.
+   - Diulang 10x, seed 42..51 → 50 hasil per skenario. Semua skenario memakai seed yang sama sehingga fold-nya identik (berpasangan, dibutuhkan untuk uji statistik).
+   - Satu subjek tidak boleh muncul di train dan test sekaligus. Tambahkan `assert` untuk mengeceknya.
+2. **Urutan per fold (data latih saja):** StandardScaler (fit di train) → LOF (buang outlier) → SMOTE → model.
+   - Data validasi/test HANYA di-transform oleh scaler. **Tidak pernah** kena LOF atau SMOTE.
+   - Implementasi: `imblearn.pipeline.Pipeline` supaya LOF/SMOTE otomatis hanya jalan saat fit. LOF dibuat sebagai `FunctionSampler` (`LocalOutlierFactor.fit_predict` lalu buang baris -1).
+3. **LOF di-tuning** di inner loop: `n_neighbors` {5,10,15,20,30} × `contamination` {0.01,0.03,0.05,0.10} = 20.
+4. **SMOTE TIDAK di-tuning:** `k_neighbors=5` (adaptif `min(5, n_minoritas-1)` hanya sebagai pengaman), `sampling_strategy=1.0` (1:1), `random_state=42`.
+5. **Model:**
+   - SVM: `SVC(probability=True, random_state=42)`, grid C {0.1,1,10,100} × gamma {scale,auto,0.001,0.01} × kernel {rbf,linear} = 32.
+   - KNN: `n_neighbors` {3,5,7,9,11}, jarak Euclidean.
+   - Ensemble: `VotingClassifier(voting="soft")` SVM + KNN, bobot (w_svm, w_knn) dari 0.1:0.9 sampai 0.9:0.1 = 9.
+6. **Kriteria pemilihan hyperparameter = `balanced_accuracy`** (semua GridSearchCV). Bukan accuracy.
+7. **Tuning bertahap untuk ensemble** (di inner loop):
+   - Tahap A: LOF + SVM (20×32 = 640)
+   - Tahap B: LOF + KNN (20×5 = 100)
+   - Tahap C: SVM & KNN dikunci dari A dan B, cari LOF + bobot voting (20×9 = 180). Total 920 (bukan 28.800).
+   - Skenario tanpa LOF: grid LOF dilewati (32 / 5 / 9).
+   - LOF final dan bobot diambil dari tahap C.
+8. **Metrik per outer fold:** balanced accuracy (UTAMA), accuracy, precision, recall (= sensitivity), specificity (TN/(TN+FP)), F1, ROC-AUC, serta TN/FP/FN/TP.
+   Catat juga parameter terpilih, jumlah baris per kelas sebelum/sesudah LOF dan SMOTE, dan waktu jalan.
+9. **Uji statistik** (notebook 03): corrected resampled t-test (Nadeau-Bengio, versi repeated k-fold):
+   `t = mean(d) / sqrt((1/(k*r) + n_test/n_train) * var(d))`, k=5, r=10, df = k*r - 1, d = selisih balanced accuracy per fold berpasangan.
+   n_test/n_train = rata-rata ukuran fold. Koreksi **Holm** untuk 6 perbandingan utama, alpha 0.05.
+
+## 12 skenario (+1 tambahan) — lihat `src/config.py` → `SCENARIOS`
+| Folder | LOF | SMOTE | Model |
+|---|---|---|---|
+| S01_SVM | ✗ | ✗ | SVM |
+| S02_KNN | ✗ | ✗ | KNN |
+| S03_LOF_SVM | ✓ | ✗ | SVM |
+| S04_LOF_KNN | ✓ | ✗ | KNN |
+| S05_LOF_SMOTE_SVM | ✓ | ✓ | SVM |
+| S06_LOF_SMOTE_KNN | ✓ | ✓ | KNN |
+| **S07_LOF_SMOTE_Ensemble** | ✓ | ✓ | Ensemble (model usulan) |
+| S08_Ensemble | ✗ | ✗ | Ensemble |
+| S09_LOF_Ensemble | ✓ | ✗ | Ensemble |
+| S10_SMOTE_SVM | ✗ | ✓ | SVM |
+| S11_SMOTE_KNN | ✗ | ✓ | KNN |
+| S12_SMOTE_Ensemble | ✗ | ✓ | Ensemble |
+| T01_LOF_SVM_ClassWeight | ✓ | ✗ | SVM `class_weight="balanced"` (pembanding S05) |
+
+**6 perbandingan utama:** S08 vs S09, S12 vs S07 (pengaruh LOF); S08 vs S12, S09 vs S07 (pengaruh SMOTE); S07 vs S05, S07 vs S06 (ensemble vs model tunggal). Tambahan: S05 vs T01.
+
+## Struktur folder
+```
+TA_MODEL/
+├── CLAUDE.md
+├── data/raw/Data_set_justin.csv      ← data asli, JANGAN diubah
+├── data/processed/                   ← parkinsons_clean.csv (data + kolom subject)
+├── src/                              ← fungsi (.py), di-import oleh notebook
+│   ├── config.py        ✅ SELESAI (semua pengaturan)
+│   ├── data.py          ← load_data() → X, y, groups, feature_names
+│   ├── preprocessing.py ← LOF sampler, SMOTE adaptif, build_pipeline()
+│   ├── models.py        ← SVM, KNN, VotingClassifier
+│   ├── tuning.py        ← inner loop + tuning bertahap A/B/C
+│   ├── evaluation.py    ← compute_metrics()
+│   └── pipeline.py      ← run_scenario(): repeat 10x + outer loop
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb   ← load, cek, ekstrak subjek, simpan ke processed
+│   ├── 02_eda.ipynb             ← deskriptif saja (Tabel 3.2, Gambar 3.2, IQR, korelasi)
+│   └── 03_perbandingan.ipynb    ← gabung hasil, mean±std, uji statistik, grafik
+├── experiments/S01..S12, T01/
+│   ├── run.ipynb        ← panggil run_scenario(**config.SCENARIOS["<nama folder>"])
+│   └── results/         ← per_fold.csv, best_params, dll.
+└── results/             ← hasil gabungan untuk Bab 4
+```
+
+## Aturan penulisan kode
+- **Notebook (.ipynb):** satu langkah = satu cell kode, dengan cell markdown judul di atasnya
+  (`# 01 · Judul notebook`, lalu `## 1. ...`, `## 2. ...`). Jangan menumpuk semua kode di satu cell.
+  Setiap cell sebaiknya mencetak hasil yang bisa dicek (shape, jumlah, `assert`).
+- **File .py di src/:** bagi per bagian dengan header komentar
+  `# ====...` / `# 1. NAMA BAGIAN` / `# ====...`, satu fungsi per bagian.
+  Beri docstring singkat: masukan, keluaran, dan langkah flowchart yang diwakili.
+- Semua angka (path, seed, grid, fold) diambil dari `src/config.py`. **Jangan hard-code** di notebook.
+- Import dari notebook: tambahkan root proyek ke `sys.path`, misalnya:
+  ```python
+  import sys
+  from pathlib import Path
+  ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "src").exists())
+  sys.path.insert(0, str(ROOT))
+  from src import config
+  ```
+- Simpan hasil ke file (CSV/PNG) supaya tidak hilang saat kernel restart.
+- Setelah satu tahap selesai, sarankan Jaypee `git commit`.
+
+## Urutan kerja (ikuti flowchart)
+1. ✅ Start → `src/config.py` (dibuat ulang 2026-10-14; cek `python -m src.config`: LOF=20, SVM=32, KNN=5, bobot=9, A/B/C=640/100/180, total 920, 13 skenario)
+2. Load Dataset → Data Cleaning → Extract Subject ID → `notebooks/01_data_cleaning.ipynb` + `src/data.py`
+   (cek: 195 baris, 147:48, 32 subjek, 24:8, satu subjek satu label)
+3. EDA → `notebooks/02_eda.ipynb` (hanya deskriptif, tidak memengaruhi model)
+4. Scaler/LOF/SMOTE → `src/preprocessing.py` (cek: data test tidak berubah)
+5. SVM/KNN/Ensemble → `src/models.py`
+6. Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)
+7. Inner loop + tuning A/B/C → `src/tuning.py` (cek: 640/100/180, tidak ada subjek bocor)
+8. Outer loop + repeat 10x → `src/pipeline.py` (`run_scenario`)
+9. Smoke test: 1 skenario × 1 repeat (cek error + catat waktu)
+10. Jalankan 13 notebook `experiments/*/run.ipynb` (cek: 50 baris tiap skenario, fold identik)
+11. `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
+12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
+
+## Batasan yang sudah diketahui (untuk Bab 4/5)
+- Tiap outer test fold hanya berisi 1–2 subjek sehat → variansi tinggi (karena itu repeat 10x).
+- SMOTE: inner train hanya punya ±24–30 baris sehat dari 4–5 subjek, dan sebagian besar tetangga terdekatnya berasal dari subjek yang sama → keragaman data sintetis rendah. Karena itu ada analisis T01.
