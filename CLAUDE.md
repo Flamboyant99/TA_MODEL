@@ -74,7 +74,7 @@ TA_MODEL/
 ├── data/processed/                   ← parkinsons_clean.csv (data + kolom subject)
 ├── src/                              ← fungsi (.py), di-import oleh notebook
 │   ├── config.py        ✅ SELESAI (semua pengaturan)
-│   ├── data.py          ← load_data() → X, y, groups, feature_names
+│   ├── data.py          ✅ SELESAI: extract_subject(), load_clean_data() → X, y, groups, feature_names
 │   ├── preprocessing.py ← LOF sampler, SMOTE adaptif, build_pipeline()
 │   ├── models.py        ← SVM, KNN, VotingClassifier
 │   ├── tuning.py        ← inner loop + tuning bertahap A/B/C
@@ -111,8 +111,9 @@ TA_MODEL/
 
 ## Urutan kerja (ikuti flowchart)
 1. ✅ Start → `src/config.py` (dibuat ulang 2026-10-14; cek `python -m src.config`: LOF=20, SVM=32, KNN=5, bobot=9, A/B/C=640/100/180, total 920, 13 skenario)
-2. Load Dataset → Data Cleaning → Extract Subject ID → `notebooks/01_data_cleaning.ipynb` + `src/data.py`
-   (cek: 195 baris, 147:48, 32 subjek, 24:8, satu subjek satu label)
+2. ✅ Load Dataset → Data Cleaning → Extract Subject ID → `notebooks/01_data_cleaning.ipynb` + `src/data.py`
+   (selesai 2026-10-15; lulus: 195×24, 0 missing, 0 duplikat, 147:48, 32 subjek, 24:8, satu subjek satu label,
+   `load_clean_data()` → X (195, 22), y (195,), groups (195,); data bersih di `data/processed/parkinsons_clean.csv`)
 3. EDA → `notebooks/02_eda.ipynb` (hanya deskriptif, tidak memengaruhi model)
 4. Scaler/LOF/SMOTE → `src/preprocessing.py` (cek: data test tidak berubah)
 5. SVM/KNN/Ensemble → `src/models.py`
