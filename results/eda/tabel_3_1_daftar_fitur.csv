@@ -1,0 +1,23 @@
+No,Fitur,Tipe data,Missing,Kelompok
+1,MDVP:Fo(Hz),float64,0,Frekuensi
+2,MDVP:Fhi(Hz),float64,0,Frekuensi
+3,MDVP:Flo(Hz),float64,0,Frekuensi
+4,MDVP:Jitter(%),float64,0,Jitter
+5,MDVP:Jitter(Abs),float64,0,Jitter
+6,MDVP:RAP,float64,0,Jitter
+7,MDVP:PPQ,float64,0,Jitter
+8,Jitter:DDP,float64,0,Jitter
+9,MDVP:Shimmer,float64,0,Shimmer
+10,MDVP:Shimmer(dB),float64,0,Shimmer
+11,Shimmer:APQ3,float64,0,Shimmer
+12,Shimmer:APQ5,float64,0,Shimmer
+13,MDVP:APQ,float64,0,Shimmer
+14,Shimmer:DDA,float64,0,Shimmer
+15,NHR,float64,0,Rasio harmonik
+16,HNR,float64,0,Rasio harmonik
+17,RPDE,float64,0,Nonlinear
+18,DFA,float64,0,Nonlinear
+19,spread1,float64,0,Nonlinear
+20,spread2,float64,0,Nonlinear
+21,D2,float64,0,Nonlinear
+22,PPE,float64,0,Nonlinear

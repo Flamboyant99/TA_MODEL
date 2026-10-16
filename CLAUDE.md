@@ -114,7 +114,8 @@ TA_MODEL/
 2. ✅ Load Dataset → Data Cleaning → Extract Subject ID → `notebooks/01_data_cleaning.ipynb` + `src/data.py`
    (selesai 2026-10-15; lulus: 195×24, 0 missing, 0 duplikat, 147:48, 32 subjek, 24:8, satu subjek satu label,
    `load_clean_data()` → X (195, 22), y (195,), groups (195,); data bersih di `data/processed/parkinsons_clean.csv`)
-3. EDA → `notebooks/02_eda.ipynb` (hanya deskriptif, tidak memengaruhi model)
+3. ✅ EDA → `notebooks/02_eda.ipynb` (hanya deskriptif, tidak memengaruhi model)
+   (selesai 2026-10-17; output tabel & gambar di `results/eda/`)
 4. Scaler/LOF/SMOTE → `src/preprocessing.py` (cek: data test tidak berubah)
 5. SVM/KNN/Ensemble → `src/models.py`
 6. Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)

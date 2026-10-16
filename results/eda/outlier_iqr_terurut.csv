@@ -1,0 +1,23 @@
+Fitur,Kelompok,Outlier IQR,Persen
+NHR,Rasio harmonik,19,9.74
+MDVP:PPQ,Jitter,15,7.69
+MDVP:RAP,Jitter,14,7.18
+Jitter:DDP,Jitter,14,7.18
+MDVP:Jitter(%),Jitter,14,7.18
+Shimmer:APQ5,Shimmer,13,6.67
+MDVP:APQ,Shimmer,12,6.15
+MDVP:Fhi(Hz),Frekuensi,11,5.64
+MDVP:Shimmer(dB),Shimmer,10,5.13
+MDVP:Flo(Hz),Frekuensi,9,4.62
+MDVP:Shimmer,Shimmer,8,4.1
+MDVP:Jitter(Abs),Jitter,7,3.59
+Shimmer:DDA,Shimmer,6,3.08
+Shimmer:APQ3,Shimmer,6,3.08
+PPE,Nonlinear,5,2.56
+spread1,Nonlinear,4,2.05
+HNR,Rasio harmonik,3,1.54
+spread2,Nonlinear,2,1.03
+D2,Nonlinear,1,0.51
+MDVP:Fo(Hz),Frekuensi,0,0.0
+DFA,Nonlinear,0,0.0
+RPDE,Nonlinear,0,0.0
