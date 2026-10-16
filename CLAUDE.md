@@ -75,7 +75,7 @@ TA_MODEL/
 ├── src/                              ← fungsi (.py), di-import oleh notebook
 │   ├── config.py        ✅ SELESAI (semua pengaturan)
 │   ├── data.py          ✅ SELESAI: extract_subject(), load_clean_data() → X, y, groups, feature_names
-│   ├── preprocessing.py ← LOF sampler, SMOTE adaptif, build_pipeline()
+│   ├── preprocessing.py ✅ SELESAI: LOF sampler, SMOTE adaptif, build_pipeline(), resampling_summary()
 │   ├── models.py        ← SVM, KNN, VotingClassifier
 │   ├── tuning.py        ← inner loop + tuning bertahap A/B/C
 │   ├── evaluation.py    ← compute_metrics()
@@ -116,7 +116,9 @@ TA_MODEL/
    `load_clean_data()` → X (195, 22), y (195,), groups (195,); data bersih di `data/processed/parkinsons_clean.csv`)
 3. ✅ EDA → `notebooks/02_eda.ipynb` (hanya deskriptif, tidak memengaruhi model)
    (selesai 2026-10-17; output tabel & gambar di `results/eda/`)
-4. Scaler/LOF/SMOTE → `src/preprocessing.py` (cek: data test tidak berubah)
+4. ✅ Scaler/LOF/SMOTE → `src/preprocessing.py` (cek: data test tidak berubah)
+   (selesai 2026-10-17; `python -m src.preprocessing` → uji a–i 9/9 LULUS. Isi: `LOFOutlierRemover`,
+   `AdaptiveSMOTE`, `build_pipeline()` dengan step tetap scaler/lof/smote/clf, `resampling_summary()`)
 5. SVM/KNN/Ensemble → `src/models.py`
 6. Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)
 7. Inner loop + tuning A/B/C → `src/tuning.py` (cek: 640/100/180, tidak ada subjek bocor)
