@@ -78,7 +78,7 @@ TA_MODEL/
 │   ├── preprocessing.py ✅ SELESAI: LOF sampler, SMOTE adaptif, build_pipeline(), resampling_summary()
 │   ├── models.py        ✅ SELESAI: make_svm(), make_knn(), make_ensemble(), make_model()
 │   ├── tuning.py        ← inner loop + tuning bertahap A/B/C
-│   ├── evaluation.py    ← compute_metrics()
+│   ├── evaluation.py    ✅ SELESAI: compute_metrics(), summarize_folds(), METRIC_NAMES, METRIC_LABELS
 │   └── pipeline.py      ← run_scenario(): repeat 10x + outer loop
 ├── notebooks/
 │   ├── 01_data_cleaning.ipynb   ← load, cek, ekstrak subjek, simpan ke processed
@@ -123,7 +123,9 @@ TA_MODEL/
    (selesai 2026-10-17; `python -m src.models` → uji a–h 8/8 LULUS. Isi: `make_svm`, `make_knn`, `make_ensemble`
    (sub-model bernama "svm" & "knn"), `make_model`. FutureWarning `probability` dibungkam HANYA untuk pesan itu
    (juga di proses paralel joblib lewat PYTHONWARNINGS), dan ada error jelas bila sklearn >= 1.11)
-6. Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)
+6. ✅ Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)
+   (selesai 2026-10-17; `python -m src.evaluation` → uji a–h 8/8 LULUS. Isi: `compute_metrics`, `summarize_folds`
+   (std sampel ddof=1, NaN dilewati), `METRIC_NAMES`, `METRIC_LABELS`)
 7. Inner loop + tuning A/B/C → `src/tuning.py` (cek: 640/100/180, tidak ada subjek bocor)
 8. Outer loop + repeat 10x → `src/pipeline.py` (`run_scenario`)
 9. Smoke test: 1 skenario × 1 repeat (cek error + catat waktu)
