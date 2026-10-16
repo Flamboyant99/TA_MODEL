@@ -76,7 +76,7 @@ TA_MODEL/
 │   ├── config.py        ✅ SELESAI (semua pengaturan)
 │   ├── data.py          ✅ SELESAI: extract_subject(), load_clean_data() → X, y, groups, feature_names
 │   ├── preprocessing.py ✅ SELESAI: LOF sampler, SMOTE adaptif, build_pipeline(), resampling_summary()
-│   ├── models.py        ← SVM, KNN, VotingClassifier
+│   ├── models.py        ✅ SELESAI: make_svm(), make_knn(), make_ensemble(), make_model()
 │   ├── tuning.py        ← inner loop + tuning bertahap A/B/C
 │   ├── evaluation.py    ← compute_metrics()
 │   └── pipeline.py      ← run_scenario(): repeat 10x + outer loop
@@ -119,7 +119,10 @@ TA_MODEL/
 4. ✅ Scaler/LOF/SMOTE → `src/preprocessing.py` (cek: data test tidak berubah)
    (selesai 2026-10-17; `python -m src.preprocessing` → uji a–i 9/9 LULUS. Isi: `LOFOutlierRemover`,
    `AdaptiveSMOTE`, `build_pipeline()` dengan step tetap scaler/lof/smote/clf, `resampling_summary()`)
-5. SVM/KNN/Ensemble → `src/models.py`
+5. ✅ SVM/KNN/Ensemble → `src/models.py`
+   (selesai 2026-10-17; `python -m src.models` → uji a–h 8/8 LULUS. Isi: `make_svm`, `make_knn`, `make_ensemble`
+   (sub-model bernama "svm" & "knn"), `make_model`. FutureWarning `probability` dibungkam HANYA untuk pesan itu
+   (juga di proses paralel joblib lewat PYTHONWARNINGS), dan ada error jelas bila sklearn >= 1.11)
 6. Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)
 7. Inner loop + tuning A/B/C → `src/tuning.py` (cek: 640/100/180, tidak ada subjek bocor)
 8. Outer loop + repeat 10x → `src/pipeline.py` (`run_scenario`)
@@ -127,6 +130,11 @@ TA_MODEL/
 10. Jalankan 13 notebook `experiments/*/run.ipynb` (cek: 50 baris tiap skenario, fold identik)
 11. `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
 12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
+
+## Versi library (JANGAN di-upgrade)
+- **scikit-learn dikunci di 1.9.1.** Jangan `pip install -U scikit-learn`. Penelitian memakai `SVC(probability=True)`
+  (Platt scaling, sesuai proposal) yang sudah deprecated di 1.9 dan dihapus di 1.11. `src/models.py` akan error
+  jika versinya >= 1.11. Pertahankan versi di `requirements.txt` (pip freeze) agar hasil bisa direproduksi.
 
 ## Batasan yang sudah diketahui (untuk Bab 4/5)
 - Tiap outer test fold hanya berisi 1–2 subjek sehat → variansi tinggi (karena itu repeat 10x).
