@@ -77,7 +77,7 @@ TA_MODEL/
 │   ├── data.py          ✅ SELESAI: extract_subject(), load_clean_data() → X, y, groups, feature_names
 │   ├── preprocessing.py ✅ SELESAI: LOF sampler, SMOTE adaptif, build_pipeline(), resampling_summary()
 │   ├── models.py        ✅ SELESAI: make_svm(), make_knn(), make_ensemble(), make_model()
-│   ├── tuning.py        ← inner loop + tuning bertahap A/B/C
+│   ├── tuning.py        ✅ SELESAI: make_inner_cv(), run_grid(), tune() A/B/C, make_final_pipeline()
 │   ├── evaluation.py    ✅ SELESAI: compute_metrics(), summarize_folds(), METRIC_NAMES, METRIC_LABELS
 │   └── pipeline.py      ← run_scenario(): repeat 10x + outer loop
 ├── notebooks/
@@ -126,7 +126,11 @@ TA_MODEL/
 6. ✅ Metrik → `src/evaluation.py` (cek: tebak "Parkinson" semua → recall 1, specificity 0, bal. acc 0.5)
    (selesai 2026-10-17; `python -m src.evaluation` → uji a–h 8/8 LULUS. Isi: `compute_metrics`, `summarize_folds`
    (std sampel ddof=1, NaN dilewati), `METRIC_NAMES`, `METRIC_LABELS`)
-7. Inner loop + tuning A/B/C → `src/tuning.py` (cek: 640/100/180, tidak ada subjek bocor)
+7. ✅ Inner loop + tuning A/B/C → `src/tuning.py` (cek: 640/100/180, tidak ada subjek bocor)
+   (selesai 2026-10-17; `python -m src.tuning` → uji a–h 8/8 LULUS. Isi: `make_inner_cv`, grid dari config,
+   `run_grid` (refit=False), `tune()` bertahap A/B/C, `make_final_pipeline()`. Inner validation min. 2 subjek sehat
+   di 150 inner fold. Waktu terukur ulang: ~8–10 dtk/fold untuk 640 kandidat, ~11 dtk untuk 920
+   → perkiraan total 13 skenario × 50 fold ≈ 45–60 menit, batas atas bila ada lonjakan ±10 jam)
 8. Outer loop + repeat 10x → `src/pipeline.py` (`run_scenario`)
 9. Smoke test: 1 skenario × 1 repeat (cek error + catat waktu)
 10. Jalankan 13 notebook `experiments/*/run.ipynb` (cek: 50 baris tiap skenario, fold identik)
