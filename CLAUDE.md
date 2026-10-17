@@ -79,7 +79,7 @@ TA_MODEL/
 │   ├── models.py        ✅ SELESAI: make_svm(), make_knn(), make_ensemble(), make_model()
 │   ├── tuning.py        ✅ SELESAI: make_inner_cv(), run_grid(), tune() A/B/C, make_final_pipeline()
 │   ├── evaluation.py    ✅ SELESAI: compute_metrics(), summarize_folds(), METRIC_NAMES, METRIC_LABELS
-│   └── pipeline.py      ← run_scenario(): repeat 10x + outer loop
+│   └── pipeline.py      ✅ SELESAI: run_scenario(): repeat 10x + outer loop, load_results()
 ├── notebooks/
 │   ├── 01_data_cleaning.ipynb   ← load, cek, ekstrak subjek, simpan ke processed
 │   ├── 02_eda.ipynb             ← deskriptif saja (Tabel 3.2, Gambar 3.2, IQR, korelasi)
@@ -131,8 +131,14 @@ TA_MODEL/
    `run_grid` (refit=False), `tune()` bertahap A/B/C, `make_final_pipeline()`. Inner validation min. 2 subjek sehat
    di 150 inner fold. Waktu terukur ulang: ~8–10 dtk/fold untuk 640 kandidat, ~11 dtk untuk 920
    → perkiraan total 13 skenario × 50 fold ≈ 45–60 menit, batas atas bila ada lonjakan ±10 jam)
-8. Outer loop + repeat 10x → `src/pipeline.py` (`run_scenario`)
-9. Smoke test: 1 skenario × 1 repeat (cek error + catat waktu)
+8. ✅ Outer loop + repeat 10x → `src/pipeline.py` (`run_scenario`)
+   (selesai 2026-10-17; `python -m src.pipeline` → uji a–g 7/7 LULUS, semua uji menulis ke folder temp.
+   Output per skenario: `per_fold.csv`, `predictions.csv`, `metadata.json`; disimpan tiap 1 fold, resume aman.
+   Kolom tambahan `n_test_subjects_sehat`. `load_results()` untuk notebook 03)
+9. ✅ Smoke test: 1 skenario × 1 repeat (cek error + catat waktu)
+   (selesai 2026-10-17; S07 × 1 ulangan = 56,6 dtk (±11 dtk/fold) → 10 ulangan ≈ 9–10 menit.
+   Hasil 1 ulangan: bal. acc 0,668 ± 0,105, spesifisitas 0,517 ± 0,314; bobot terpilih berubah-ubah
+   antara [0.1, 0.9] dan [0.9, 0.1])
 10. Jalankan 13 notebook `experiments/*/run.ipynb` (cek: 50 baris tiap skenario, fold identik)
 11. `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
 12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
