@@ -140,6 +140,13 @@ TA_MODEL/
    Hasil 1 ulangan: bal. acc 0,668 ± 0,105, spesifisitas 0,517 ± 0,314; bobot terpilih berubah-ubah
    antara [0.1, 0.9] dan [0.9, 0.1])
 10. Jalankan 13 notebook `experiments/*/run.ipynb` (cek: 50 baris tiap skenario, fold identik)
+   - **10a ✅ Notebook run dibuat** (2026-10-20): 13 `run.ipynb` berstruktur sama (17 cell, beda hanya `SCENARIO`),
+     memanggil `run_scenario(SCENARIO)` (resume=True). Diuji penuh hanya di S01_SVM: 50 baris, predictions 1950 baris,
+     bal. acc 0,6563 ± 0,1988, ±57 detik. `experiments/S01_SVM/results/` kini berisi hasil S01 (belum di-commit).
+   - **10b ⬜ Menjalankan semua skenario: belum.** Perintah per skenario (dari folder TA_MODEL, PowerShell):
+     `.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experiments\<SKENARIO>\run.ipynb`
+     (pesan `KeyError ... joblib_memmapping_folder` di akhir adalah noise joblib di Windows, hasil tetap benar;
+     cek exit code 0 dan cell "LENGKAP")
 11. `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
 12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
 
