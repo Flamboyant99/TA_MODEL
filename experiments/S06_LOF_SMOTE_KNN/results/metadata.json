@@ -1,0 +1,38 @@
+{
+  "scenario": "S06_LOF_SMOTE_KNN",
+  "pengaturan": {
+    "model": "knn",
+    "use_lof": true,
+    "use_smote": true,
+    "class_weight": null
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "n_repeats": 10,
+  "n_outer_folds": 5,
+  "n_inner_folds": 3,
+  "scoring": "balanced_accuracy",
+  "versi": {
+    "python": "3.12.10",
+    "sklearn": "1.9.1",
+    "imblearn": "0.14.2",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6"
+  },
+  "waktu_mulai": "2026-10-20T01:03:50",
+  "waktu_selesai": "2026-10-20T01:04:25",
+  "total_detik": 34.299,
+  "n_fold_dihitung": 50,
+  "n_fold_dilewati": 0,
+  "n_fold_di_file": 50
+}

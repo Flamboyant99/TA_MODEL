@@ -29,9 +29,9 @@
     "numpy": "2.5.3",
     "pandas": "3.0.6"
   },
-  "waktu_mulai": "2026-10-20T00:42:50",
-  "waktu_selesai": "2026-10-20T00:42:50",
-  "total_detik": 0.115,
+  "waktu_mulai": "2026-10-20T00:49:27",
+  "waktu_selesai": "2026-10-20T00:49:27",
+  "total_detik": 0.127,
   "n_fold_dihitung": 0,
   "n_fold_dilewati": 50,
   "n_fold_di_file": 50
