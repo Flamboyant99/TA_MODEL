@@ -183,7 +183,21 @@ TA_MODEL/
    gambar_bobot_voting_s07, gambar_selisih_ba_perbandingan). File `_word.csv`: koma desimal, pemisah `;`, UTF-8 BOM.
    Hasil utama: TIDAK ada perbandingan yang signifikan setelah Holm (BA maupun metrik pendukung); BA tertinggi S05
    (0,718), S07 peringkat 5 BA tetapi peringkat 1 ROC-AUC (0,810).
-12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
+12. ✅ Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
+   (selesai 2026-10-21, belum di-commit: `README.md` baru; `requirements.txt` dibuat ulang = isi sama, 67 paket, ASCII tanpa BOM,
+   scikit-learn==1.9.1). Reproducibility (folder temp, hasil asli tidak disentuh): S02 dan S06 (10 ulangan) serta S07 seed 42
+   IDENTIK dengan hasil tersimpan (semua metrik, TN/FP/FN/TP, best_params, test_subjects, y_pred, proba_pd; selisih 0);
+   notebook 03 pada salinan menghasilkan 17 CSV/MD identik byte per byte. Uji otomatis: preprocessing 13/13, models 8/8,
+   evaluation 10/10, tuning 9/9, statistik 6/6, pipeline 10/10, config OK. Ukuran: experiments/ 2,8 MB, results/ 2,7 MB,
+   proyek (tanpa .venv/.git) 6,9 MB. `.gitignore` hanya .venv/, __pycache__/, .ipynb_checkpoints/ (hasil ikut ter-commit).
+   Catatan: `metadata.json` S01 mencatat "0 dihitung, 50 dilewati" (0,127 dtk) karena notebook S01 dijalankan ulang
+   sebelum perilaku "tidak menulis bila semua fold ada" dibuat; waktu asli S01 ±57 dtk. Hasil S01 tidak terpengaruh.
+
+## STATUS AKHIR PROYEK (2026-10-21)
+Kode final dan hasil lengkap: 16 skenario × 50 fold, uji statistik selesai, tabel & grafik Bab 4 di `results/perbandingan/`.
+**Siap menulis Bab 4-5.** Temuan utama: tidak ada perbandingan yang signifikan setelah Holm (balanced accuracy maupun metrik
+pendukung); BA tertinggi S05 (0,718), S07 peringkat 5 BA tetapi peringkat 1 ROC-AUC (0,810); urutan LOF→SMOTE cenderung lebih baik
+daripada SMOTE→LOF (tidak signifikan). Jangan ubah kode di `src/` atau hasil di `experiments/` tanpa tanya Jaypee.
 
 ## Versi library (JANGAN di-upgrade)
 - **scikit-learn dikunci di 1.9.1.** Jangan `pip install -U scikit-learn`. Penelitian memakai `SVC(probability=True)`
