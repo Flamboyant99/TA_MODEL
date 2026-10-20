@@ -1,0 +1,7 @@
+﻿Peran;Perbandingan;Keterangan;Metrik;Mean A;Mean B;Selisih (B - A);t;p;Signifikan (alpha 0,05);Fold naik/turun
+utama;T01 vs S05;SMOTE vs class_weight (SVM + LOF);Balanced Accuracy;0,718;0,663;-0,056;-0,773;0,4434;Tidak;21/24
+pendukung;T01 vs S05;SMOTE vs class_weight (SVM + LOF);Spesifisitas;0,847;0,612;-0,235;-1,292;0,2024;Tidak;3/24
+pendukung;T01 vs S05;SMOTE vs class_weight (SVM + LOF);Recall (Sensitivitas);0,590;0,714;+0,124;1,428;0,1597;Tidak;35/6
+pendukung;T01 vs S05;SMOTE vs class_weight (SVM + LOF);ROC-AUC;0,664;0,775;+0,112;0,826;0,4130;Tidak;30/15
+pendukung;T01 vs S05;SMOTE vs class_weight (SVM + LOF);MCC;0,389;0,292;-0,097;-0,785;0,4361;Tidak;21/24
+pendukung;T01 vs S05;SMOTE vs class_weight (SVM + LOF);G-mean;0,644;0,560;-0,083;-0,667;0,5076;Tidak;23/22

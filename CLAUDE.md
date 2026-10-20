@@ -97,7 +97,8 @@ TA_MODEL/
 │   ├── tuning.py        ✅ SELESAI: make_inner_cv(), run_grid(), tune() A/B/C, make_final_pipeline()
 │   ├── evaluation.py    ✅ SELESAI: compute_metrics() (+MCC, G-mean), summarize_folds(), metrics_from_predictions(),
 │   │                       METRIC_NAMES (= METRIC_NAMES_LAMA + METRIC_NAMES_BARU), METRIC_LABELS
-│   └── pipeline.py      ✅ SELESAI: run_scenario(): repeat 10x + outer loop, load_results(), update_metrics()
+│   ├── pipeline.py      ✅ SELESAI: run_scenario(): repeat 10x + outer loop, load_results(), update_metrics()
+│   └── statistik.py     ✅ SELESAI: corrected_resampled_ttest(), holm(), compare_family()
 ├── notebooks/
 │   ├── 01_data_cleaning.ipynb   ← load, cek, ekstrak subjek, simpan ke processed
 │   ├── 02_eda.ipynb             ← deskriptif saja (Tabel 3.2, Gambar 3.2, IQR, korelasi)
@@ -171,7 +172,17 @@ TA_MODEL/
      13 notebook lama dieksekusi ulang (resume, tidak ada fold dihitung, metadata.json lama tidak berubah).
      Fold identik di ke-16 skenario. Uji: preprocessing 13/13, models 8/8, evaluation 10/10, tuning 9/9, pipeline 10/10.
      Perilaku baru `run_scenario`: bila semua fold sudah ada, tidak ada file yang ditulis (metadata run asli utuh).
-11. `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
+11. ✅ `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
+   (selesai 2026-10-21, belum di-commit). `src/statistik.py`: `corrected_resampled_ttest` (d = B − A, J = 50,
+   ratio = rata-rata n_test/(195 − n_test) ≈ 0,250), `holm`, `compare_family`; `python -m src.statistik` → 6/6 LULUS
+   (statsmodels tidak terpasang, pembanding statsmodels dilewati). Notebook hanya MEMBACA experiments/.
+   Keluaran di `results/perbandingan/`: tabel_ringkasan(.csv, _urut_ba, _word, _word_urut_ba), peringkat.csv,
+   terbaik_per_metrik.csv, uji_utama / uji_urutan / uji_tambahan (.csv + _word.csv), ringkasan_lof_smote.csv,
+   frekuensi_hyperparameter.csv, distribusi_bobot_voting.csv, analisis_per_subjek.csv, ringkasan_akhir.md, dan 7 PNG
+   (gambar_boxplot_ba, gambar_recall_spesifisitas, gambar_heatmap_metrik, gambar_roc, gambar_confusion_matrix,
+   gambar_bobot_voting_s07, gambar_selisih_ba_perbandingan). File `_word.csv`: koma desimal, pemisah `;`, UTF-8 BOM.
+   Hasil utama: TIDAK ada perbandingan yang signifikan setelah Holm (BA maupun metrik pendukung); BA tertinggi S05
+   (0,718), S07 peringkat 5 BA tetapi peringkat 1 ROC-AUC (0,810).
 12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
 
 ## Versi library (JANGAN di-upgrade)

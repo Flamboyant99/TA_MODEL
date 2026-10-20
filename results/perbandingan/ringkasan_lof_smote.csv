@@ -1,0 +1,17 @@
+skenario,urutan,train_sehat,train_pd,lof_dibuang,smote_sintetis,lof_dibuang_sintetis,akhir_sehat,akhir_pd
+S01_SVM,-,38.4,117.6,0.0,0.0,,38.4,117.6
+S02_KNN,-,38.4,117.6,0.0,0.0,,38.4,117.6
+S03_LOF_SVM,-,38.4,117.6,8.52,0.0,,37.02,110.46
+S04_LOF_KNN,-,38.4,117.6,8.18,0.0,,37.14,110.68
+S05_LOF_SMOTE_SVM,lof_smote,38.4,117.6,10.46,71.18,,108.36,108.36
+S06_LOF_SMOTE_KNN,lof_smote,38.4,117.6,9.6,72.92,,109.66,109.66
+S07_LOF_SMOTE_Ensemble,lof_smote,38.4,117.6,9.52,73.0,,109.74,109.74
+S08_Ensemble,-,38.4,117.6,0.0,0.0,,38.4,117.6
+S09_LOF_Ensemble,-,38.4,117.6,8.44,0.0,,37.06,110.5
+S10_SMOTE_SVM,-,38.4,117.6,0.0,79.2,,117.6,117.6
+S11_SMOTE_KNN,-,38.4,117.6,0.0,79.2,,117.6,117.6
+S12_SMOTE_Ensemble,-,38.4,117.6,0.0,79.2,,117.6,117.6
+S13_SMOTE_LOF_SVM,smote_lof,38.4,117.6,16.2,79.2,2.0,111.92,107.08
+S14_SMOTE_LOF_KNN,smote_lof,38.4,117.6,16.8,79.2,1.68,112.68,105.72
+S15_SMOTE_LOF_Ensemble,smote_lof,38.4,117.6,17.3,79.2,2.0,111.92,105.98
+T01_LOF_SVM_ClassWeight,-,38.4,117.6,8.68,0.0,,36.74,110.58

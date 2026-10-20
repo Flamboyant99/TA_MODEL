@@ -1,0 +1,69 @@
+skenario,parameter,nilai_terbanyak,frekuensi,dari,distribusi
+S01_SVM,clf__C,10,17,50,10: 17; 1: 17; 0.1: 11; 100: 5
+S01_SVM,clf__gamma,scale,29,50,scale: 29; 0.01: 12; 0.001: 9
+S01_SVM,clf__kernel,rbf,34,50,rbf: 34; linear: 16
+S02_KNN,clf__n_neighbors,5,14,50,5: 14; 9: 10; 7: 9; 11: 9; 3: 8
+S03_LOF_SVM,clf__C,1,15,50,1: 15; 10: 14; 0.1: 13; 100: 8
+S03_LOF_SVM,clf__gamma,scale,27,50,scale: 27; 0.01: 9; auto: 7; 0.001: 7
+S03_LOF_SVM,clf__kernel,rbf,31,50,rbf: 31; linear: 19
+S03_LOF_SVM,lof__contamination,0.1,19,50,0.1: 19; 0.01: 17; 0.03: 8; 0.05: 6
+S03_LOF_SVM,lof__n_neighbors,5,26,50,5: 26; 10: 13; 15: 5; 20: 5; 30: 1
+S04_LOF_KNN,clf__n_neighbors,5,19,50,5: 19; 3: 9; 9: 8; 11: 8; 7: 6
+S04_LOF_KNN,lof__contamination,0.01,25,50,0.01: 25; 0.1: 21; 0.03: 3; 0.05: 1
+S04_LOF_KNN,lof__n_neighbors,5,42,50,5: 42; 10: 3; 15: 3; 30: 2
+S05_LOF_SMOTE_SVM,clf__C,0.1,40,50,0.1: 40; 1: 6; 10: 3; 100: 1
+S05_LOF_SMOTE_SVM,clf__gamma,0.001,43,50,0.001: 43; 0.01: 4; auto: 3
+S05_LOF_SMOTE_SVM,clf__kernel,rbf,50,50,rbf: 50
+S05_LOF_SMOTE_SVM,lof__contamination,0.1,24,50,0.1: 24; 0.03: 11; 0.05: 9; 0.01: 6
+S05_LOF_SMOTE_SVM,lof__n_neighbors,20,15,50,20: 15; 30: 13; 15: 11; 5: 8; 10: 3
+S06_LOF_SMOTE_KNN,clf__n_neighbors,7,20,50,7: 20; 9: 11; 11: 10; 3: 6; 5: 3
+S06_LOF_SMOTE_KNN,lof__contamination,0.1,19,50,0.1: 19; 0.05: 15; 0.03: 8; 0.01: 8
+S06_LOF_SMOTE_KNN,lof__n_neighbors,5,21,50,5: 21; 10: 14; 30: 6; 15: 5; 20: 4
+S07_LOF_SMOTE_Ensemble,clf__knn__n_neighbors,7,20,50,7: 20; 9: 11; 11: 10; 3: 6; 5: 3
+S07_LOF_SMOTE_Ensemble,clf__svm__C,0.1,40,50,0.1: 40; 1: 6; 10: 3; 100: 1
+S07_LOF_SMOTE_Ensemble,clf__svm__gamma,0.001,43,50,0.001: 43; 0.01: 4; auto: 3
+S07_LOF_SMOTE_Ensemble,clf__svm__kernel,rbf,50,50,rbf: 50
+S07_LOF_SMOTE_Ensemble,clf__weights,"[0.1, 0.9]",29,50,"[0.1, 0.9]: 29; [0.9, 0.1]: 9; [0.8, 0.2]: 3; [0.7, 0.3]: 2; [0.2, 0.8]: 2; [0.5, 0.5]: 2; [0.6, 0.4]: 1; [0.3, 0.7]: 1; [0.4, 0.6]: 1"
+S07_LOF_SMOTE_Ensemble,lof__contamination,0.1,20,50,0.1: 20; 0.05: 12; 0.01: 10; 0.03: 8
+S07_LOF_SMOTE_Ensemble,lof__n_neighbors,5,22,50,5: 22; 10: 12; 30: 7; 15: 6; 20: 3
+S08_Ensemble,clf__knn__n_neighbors,5,14,50,5: 14; 9: 10; 7: 9; 11: 9; 3: 8
+S08_Ensemble,clf__svm__C,10,17,50,10: 17; 1: 17; 0.1: 11; 100: 5
+S08_Ensemble,clf__svm__gamma,scale,29,50,scale: 29; 0.01: 12; 0.001: 9
+S08_Ensemble,clf__svm__kernel,rbf,34,50,rbf: 34; linear: 16
+S08_Ensemble,clf__weights,"[0.1, 0.9]",9,50,"[0.1, 0.9]: 9; [0.6, 0.4]: 8; [0.8, 0.2]: 8; [0.9, 0.1]: 8; [0.7, 0.3]: 7; [0.4, 0.6]: 4; [0.5, 0.5]: 3; [0.3, 0.7]: 3"
+S09_LOF_Ensemble,clf__knn__n_neighbors,5,19,50,5: 19; 3: 9; 9: 8; 11: 8; 7: 6
+S09_LOF_Ensemble,clf__svm__C,1,15,50,1: 15; 10: 14; 0.1: 13; 100: 8
+S09_LOF_Ensemble,clf__svm__gamma,scale,27,50,scale: 27; 0.01: 9; auto: 7; 0.001: 7
+S09_LOF_Ensemble,clf__svm__kernel,rbf,31,50,rbf: 31; linear: 19
+S09_LOF_Ensemble,clf__weights,"[0.9, 0.1]",14,50,"[0.9, 0.1]: 14; [0.8, 0.2]: 9; [0.1, 0.9]: 8; [0.7, 0.3]: 6; [0.3, 0.7]: 4; [0.6, 0.4]: 3; [0.5, 0.5]: 3; [0.4, 0.6]: 2; [0.2, 0.8]: 1"
+S09_LOF_Ensemble,lof__contamination,0.1,17,50,0.1: 17; 0.01: 13; 0.03: 12; 0.05: 8
+S09_LOF_Ensemble,lof__n_neighbors,5,23,50,5: 23; 10: 10; 15: 9; 20: 4; 30: 4
+S10_SMOTE_SVM,clf__C,0.1,22,50,0.1: 22; 1: 12; 10: 10; 100: 6
+S10_SMOTE_SVM,clf__gamma,0.01,20,50,0.01: 20; 0.001: 16; scale: 7; auto: 7
+S10_SMOTE_SVM,clf__kernel,rbf,48,50,rbf: 48; linear: 2
+S11_SMOTE_KNN,clf__n_neighbors,9,16,50,9: 16; 11: 13; 3: 10; 7: 10; 5: 1
+S12_SMOTE_Ensemble,clf__knn__n_neighbors,9,16,50,9: 16; 11: 13; 3: 10; 7: 10; 5: 1
+S12_SMOTE_Ensemble,clf__svm__C,0.1,22,50,0.1: 22; 1: 12; 10: 10; 100: 6
+S12_SMOTE_Ensemble,clf__svm__gamma,0.01,20,50,0.01: 20; 0.001: 16; scale: 7; auto: 7
+S12_SMOTE_Ensemble,clf__svm__kernel,rbf,48,50,rbf: 48; linear: 2
+S12_SMOTE_Ensemble,clf__weights,"[0.9, 0.1]",9,50,"[0.9, 0.1]: 9; [0.5, 0.5]: 9; [0.7, 0.3]: 7; [0.1, 0.9]: 7; [0.8, 0.2]: 5; [0.3, 0.7]: 5; [0.6, 0.4]: 3; [0.4, 0.6]: 3; [0.2, 0.8]: 2"
+S13_SMOTE_LOF_SVM,clf__C,0.1,21,50,0.1: 21; 1: 17; 10: 6; 100: 6
+S13_SMOTE_LOF_SVM,clf__gamma,0.01,18,50,0.01: 18; 0.001: 13; scale: 11; auto: 8
+S13_SMOTE_LOF_SVM,clf__kernel,rbf,45,50,rbf: 45; linear: 5
+S13_SMOTE_LOF_SVM,lof__contamination,0.1,25,50,0.1: 25; 0.05: 11; 0.01: 7; 0.03: 7
+S13_SMOTE_LOF_SVM,lof__n_neighbors,5,15,50,5: 15; 10: 15; 20: 10; 15: 8; 30: 2
+S14_SMOTE_LOF_KNN,clf__n_neighbors,11,14,50,11: 14; 9: 13; 3: 11; 5: 6; 7: 6
+S14_SMOTE_LOF_KNN,lof__contamination,0.1,27,50,0.1: 27; 0.05: 10; 0.01: 7; 0.03: 6
+S14_SMOTE_LOF_KNN,lof__n_neighbors,5,16,50,5: 16; 15: 12; 10: 11; 20: 8; 30: 3
+S15_SMOTE_LOF_Ensemble,clf__knn__n_neighbors,11,14,50,11: 14; 9: 13; 3: 11; 5: 6; 7: 6
+S15_SMOTE_LOF_Ensemble,clf__svm__C,0.1,21,50,0.1: 21; 1: 17; 10: 6; 100: 6
+S15_SMOTE_LOF_Ensemble,clf__svm__gamma,0.01,18,50,0.01: 18; 0.001: 13; scale: 11; auto: 8
+S15_SMOTE_LOF_Ensemble,clf__svm__kernel,rbf,45,50,rbf: 45; linear: 5
+S15_SMOTE_LOF_Ensemble,clf__weights,"[0.9, 0.1]",13,50,"[0.9, 0.1]: 13; [0.6, 0.4]: 11; [0.8, 0.2]: 6; [0.1, 0.9]: 6; [0.4, 0.6]: 3; [0.2, 0.8]: 3; [0.5, 0.5]: 3; [0.7, 0.3]: 3; [0.3, 0.7]: 2"
+S15_SMOTE_LOF_Ensemble,lof__contamination,0.1,29,50,0.1: 29; 0.05: 8; 0.01: 7; 0.03: 6
+S15_SMOTE_LOF_Ensemble,lof__n_neighbors,5,20,50,5: 20; 10: 11; 15: 8; 20: 7; 30: 4
+T01_LOF_SVM_ClassWeight,clf__C,0.1,25,50,0.1: 25; 1: 19; 10: 6
+T01_LOF_SVM_ClassWeight,clf__gamma,0.01,26,50,0.01: 26; 0.001: 12; auto: 6; scale: 6
+T01_LOF_SVM_ClassWeight,clf__kernel,rbf,47,50,rbf: 47; linear: 3
+T01_LOF_SVM_ClassWeight,lof__contamination,0.1,17,50,0.1: 17; 0.03: 12; 0.01: 11; 0.05: 10
+T01_LOF_SVM_ClassWeight,lof__n_neighbors,5,21,50,5: 21; 10: 12; 30: 8; 20: 6; 15: 3
