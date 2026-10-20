@@ -8,7 +8,8 @@ Isi:
     1. METRIC_NAMES, METRIC_LABELS -> urutan metrik dan label bahasa Indonesia
     2. compute_metrics(...)        -> semua metrik untuk satu outer fold
     3. summarize_folds(...)        -> mean dan std metrik dari banyak fold
-    4. Uji otomatis                -> jalankan: python -m src.evaluation
+    4. metrics_from_predictions()  -> hitung ulang metrik per (seed, fold) dari predictions.csv
+    5. Uji otomatis                -> jalankan: python -m src.evaluation
 """
 
 import warnings
@@ -16,14 +17,17 @@ import warnings
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix,
-                             f1_score, precision_score, recall_score, roc_auc_score)
+                             f1_score, matthews_corrcoef, precision_score, recall_score, roc_auc_score)
 
 
 # =====================================================================
 # 1. DAFTAR METRIK DAN LABEL
 # =====================================================================
 # Urutan metrik untuk laporan. balanced_accuracy = metrik UTAMA.
-METRIC_NAMES = ["balanced_accuracy", "accuracy", "precision", "recall", "specificity", "f1", "roc_auc"]
+METRIC_NAMES_LAMA = ["balanced_accuracy", "accuracy", "precision", "recall", "specificity", "f1", "roc_auc"]
+# Tambahan arahan dosen 2026-10-20 (diletakkan SETELAH metrik lama, urutan lama tetap)
+METRIC_NAMES_BARU = ["mcc", "g_mean"]
+METRIC_NAMES = METRIC_NAMES_LAMA + METRIC_NAMES_BARU
 
 # Label bahasa Indonesia untuk tabel dan grafik
 METRIC_LABELS = {
@@ -34,6 +38,8 @@ METRIC_LABELS = {
     "specificity": "Spesifisitas",
     "f1": "F1-score",
     "roc_auc": "ROC-AUC",
+    "mcc": "MCC",
+    "g_mean": "G-mean",
 }
 
 
@@ -50,12 +56,14 @@ def compute_metrics(y_true, y_pred, y_proba):
         y_pred  -> label hasil prediksi model
         y_proba -> probabilitas kelas Parkinson (kolom kelas 1 dari predict_proba)
     Keluaran: dict berisi balanced_accuracy, accuracy, precision, recall, specificity, f1, roc_auc,
-              tn, fp, fn, tp, n_test, n_test_pd, n_test_sehat.
+              mcc, g_mean, tn, fp, fn, tp, n_test, n_test_pd, n_test_sehat.
     Catatan :
         - confusion matrix memakai labels=[0, 1] supaya urutan TN, FP, FN, TP selalu benar
         - specificity = TN / (TN + FP); NaN jika tidak ada data sehat di test
         - precision memakai zero_division=0 (0 jika model tidak memprediksi Parkinson sama sekali)
         - roc_auc = NaN (+ warning) jika y_true hanya berisi satu kelas
+        - mcc = matthews_corrcoef (-1..1; 0 jika model menebak satu kelas saja)
+        - g_mean = sqrt(recall x specificity) (0 jika salah satu kelas tidak pernah ditebak benar)
     """
     y_true, y_pred, y_proba = np.asarray(y_true), np.asarray(y_pred), np.asarray(y_proba)
 
@@ -77,6 +85,8 @@ def compute_metrics(y_true, y_pred, y_proba):
         "specificity": specificity,
         "f1": f1_score(y_true, y_pred, pos_label=1, zero_division=0),
         "roc_auc": roc_auc,
+        "mcc": matthews_corrcoef(y_true, y_pred),
+        "g_mean": float(np.sqrt(recall * specificity)),
         "tn": tn, "fp": fp, "fn": fn, "tp": tp,
         "n_test": len(y_true),
         "n_test_pd": int((y_true == 1).sum()),
@@ -110,10 +120,29 @@ def summarize_folds(df, metrics=None):
 
 
 # =====================================================================
-# 4. UJI OTOMATIS (jalankan: python -m src.evaluation)
+# 4. METRIK DARI FILE PREDIKSI
+# =====================================================================
+def metrics_from_predictions(pred):
+    """Hitung ulang metrik tiap (seed, fold) dari tabel prediksi per rekaman.
+
+    Langkah flowchart: METRIK PER FOLD (dihitung ulang dari predictions.csv, tanpa melatih model lagi).
+
+    Masukan : pred -> DataFrame predictions.csv (kolom seed, fold, y_true, y_pred, proba_pd)
+    Keluaran: DataFrame satu baris per (seed, fold), urut seed lalu fold, berisi seed, fold
+              dan semua keluaran compute_metrics.
+    """
+    baris = []
+    for (seed, fold), p in pred.groupby(["seed", "fold"], sort=True):
+        baris.append({"seed": seed, "fold": fold,
+                      **compute_metrics(p["y_true"].to_numpy(), p["y_pred"].to_numpy(), p["proba_pd"].to_numpy())})
+    return pd.DataFrame(baris)
+
+
+# =====================================================================
+# 5. UJI OTOMATIS (jalankan: python -m src.evaluation)
 # =====================================================================
 def _run_tests():
-    """Uji a-h untuk memastikan metrik dihitung dengan benar.
+    """Uji a-j untuk memastikan metrik dihitung dengan benar (i-j: MCC, G-mean, metrics_from_predictions).
 
     Masukan : tidak ada (uji h memakai load_clean_data dan satu split outer seed 42).
     Keluaran: True jika semua uji LULUS. Hasil tiap uji dicetak ke layar.
@@ -235,11 +264,51 @@ def _run_tests():
     m = compute_metrics(y[te], pipe.predict(X[te]), proba1)
     ok_h = (m["n_test"] == len(te) and m["tn"] + m["fp"] + m["fn"] + m["tp"] == len(te)
             and m["n_test_pd"] + m["n_test_sehat"] == len(te)
-            and all(0 <= m[k] <= 1 for k in METRIC_NAMES))
+            and all(0 <= m[k] <= 1 for k in METRIC_NAMES if k != "mcc")
+            and -1 <= m["mcc"] <= 1)                              # MCC bernilai -1..1
     cek("h", "Uji nyata LOF+SMOTE+Ensemble pada split outer seed 42", ok_h,
         f"test {m['n_test']} baris: Parkinson {m['n_test_pd']}, sehat {m['n_test_sehat']}\n"
         + "\n".join(f"{METRIC_LABELS[k]:22}: {m[k]:.4f}" for k in METRIC_NAMES)
         + f"\nTN {m['tn']}, FP {m['fp']}, FN {m['fn']}, TP {m['tp']}")
+
+    # ----- Uji tambahan: MCC dan G-mean (arahan dosen 2026-10-20) -----
+    # i. Hitung manual pada contoh uji c (TP=8, FN=2, TN=3, FP=1) dan tebak-Parkinson-semua
+    m = compute_metrics(y_true, y_pred, proba)
+    mcc_manual = (TP * TN - FP * FN) / np.sqrt((TP + FP) * (TP + FN) * (TN + FP) * (TN + FN))   # 22/sqrt(1800)
+    gmean_manual = np.sqrt((TP / (TP + FN)) * (TN / (TN + FP)))                              # sqrt(0.8 x 0.75)
+    m_semua = compute_metrics(np.array([1] * 30 + [0] * 10), np.ones(40, dtype=int), np.full(40, 0.9))
+    m_sempurna = compute_metrics(np.array([1] * 30 + [0] * 10), np.array([1] * 30 + [0] * 10),
+                                 np.array([0.9] * 30 + [0.1] * 10))
+    ok_i = (sama(m["mcc"], mcc_manual) and sama(m["g_mean"], gmean_manual)
+            and sama(m["mcc"], matthews_corrcoef(y_true, y_pred))
+            and m_semua["mcc"] == 0 and m_semua["g_mean"] == 0
+            and m_sempurna["mcc"] == 1 and m_sempurna["g_mean"] == 1
+            and METRIC_NAMES[:7] == METRIC_NAMES_LAMA and METRIC_NAMES[7:] == ["mcc", "g_mean"])
+    cek("i", "MCC & G-mean cocok dengan hitungan manual; metrik lama tetap di urutan awal", ok_i,
+        f"TP=8, FN=2, TN=3, FP=1 -> MCC fungsi {m['mcc']:.6f} | manual (8x3-1x2)/sqrt(9x10x4x5) = "
+        f"{mcc_manual:.6f}\n"
+        f"                         G-mean fungsi {m['g_mean']:.6f} | manual sqrt(0.8 x 0.75) = {gmean_manual:.6f}\n"
+        f"Tebak Parkinson semua -> MCC {m_semua['mcc']}, G-mean {m_semua['g_mean']} | "
+        f"sempurna -> MCC {m_sempurna['mcc']}, G-mean {m_sempurna['g_mean']}\n"
+        f"METRIC_NAMES = {METRIC_NAMES}")
+
+    # j. metrics_from_predictions == compute_metrics per (seed, fold), walau baris diacak
+    rng = np.random.default_rng(7)
+    potong = []
+    for seed, fold in [(43, 2), (42, 1), (42, 2)]:
+        yt = rng.integers(0, 2, 30)
+        pr = np.clip(yt * 0.4 + rng.random(30) * 0.6, 0, 1)
+        potong.append(pd.DataFrame({"seed": seed, "fold": fold, "y_true": yt,
+                                    "y_pred": (pr >= 0.5).astype(int), "proba_pd": pr}))
+    pred_contoh = pd.concat(potong, ignore_index=True).sample(frac=1, random_state=0)   # urutan diacak
+    mp = metrics_from_predictions(pred_contoh)
+    ok_j = list(zip(mp["seed"], mp["fold"])) == [(42, 1), (42, 2), (43, 2)]
+    for _, r in mp.iterrows():
+        p = pred_contoh[(pred_contoh.seed == r["seed"]) & (pred_contoh.fold == r["fold"])]
+        ref = compute_metrics(p["y_true"], p["y_pred"], p["proba_pd"])
+        ok_j &= all(sama(r[k], ref[k]) for k in ref)
+    cek("j", "metrics_from_predictions: satu baris per (seed, fold), urut, sama dengan compute_metrics", ok_j,
+        mp[["seed", "fold", "balanced_accuracy", "mcc", "g_mean", "tn", "fp", "fn", "tp"]].round(4).to_string(index=False))
 
     n_lulus = sum(hasil.values())
     print(f"\nHasil: {n_lulus}/{len(hasil)} uji LULUS")

@@ -122,7 +122,13 @@ SCENARIOS = {
     # Tambahan: pembanding S05, menyeimbangkan kelas lewat bobot (tanpa data sintetis)
     "T01_LOF_SVM_ClassWeight": {"use_lof": True,  "use_smote": False, "model": "svm",
                                 "class_weight": "balanced"},
+    # Arahan dosen 2026-10-20: urutan dibalik SMOTE -> LOF, agar seluruh kombinasi lengkap.
+    # Kunci "urutan": "lof_smote" (bawaan bila kunci tidak ada) atau "smote_lof".
+    "S13_SMOTE_LOF_SVM":       {"use_lof": True,  "use_smote": True,  "model": "svm", "urutan": "smote_lof"},
+    "S14_SMOTE_LOF_KNN":       {"use_lof": True,  "use_smote": True,  "model": "knn", "urutan": "smote_lof"},
+    "S15_SMOTE_LOF_Ensemble":  {"use_lof": True,  "use_smote": True,  "model": "ens", "urutan": "smote_lof"},
 }
+DEFAULT_URUTAN = "lof_smote"   # urutan bila skenario tidak menuliskan kunci "urutan"
 
 # 6 perbandingan utama untuk uji statistik + koreksi Holm (notebook 03): (A, B, keterangan)
 MAIN_COMPARISONS = [
@@ -136,6 +142,12 @@ MAIN_COMPARISONS = [
 # Perbandingan tambahan (di luar koreksi Holm): SMOTE vs class_weight
 EXTRA_COMPARISONS = [
     ("S05_LOF_SMOTE_SVM",  "T01_LOF_SVM_ClassWeight", "SMOTE vs class_weight (SVM + LOF)"),
+]
+# Perbandingan urutan (arahan dosen 2026-10-20): keluarga uji TERPISAH, koreksi Holm sendiri (3 perbandingan)
+ORDER_COMPARISONS = [
+    ("S05_LOF_SMOTE_SVM",      "S13_SMOTE_LOF_SVM",      "Urutan LOF->SMOTE vs SMOTE->LOF (SVM)"),
+    ("S06_LOF_SMOTE_KNN",      "S14_SMOTE_LOF_KNN",      "Urutan LOF->SMOTE vs SMOTE->LOF (KNN)"),
+    ("S07_LOF_SMOTE_Ensemble", "S15_SMOTE_LOF_Ensemble", "Urutan LOF->SMOTE vs SMOTE->LOF (Ensemble)"),
 ]
 ALPHA = 0.05   # batas signifikansi setelah koreksi Holm
 
@@ -165,3 +177,7 @@ if __name__ == "__main__":
     print(f"Tuning bertahap: A={tahap_a}, B={tahap_b}, C={tahap_c}, "
           f"total={tahap_a + tahap_b + tahap_c} (vs semua kombinasi {n_lof * n_svm * n_knn * n_w})")
     print("Jumlah skenario:", len(SCENARIOS))
+    print("Urutan         :", {k: v.get("urutan", DEFAULT_URUTAN) for k, v in SCENARIOS.items()
+                               if v["use_lof"] and v["use_smote"]})
+    print(f"Perbandingan   : utama={len(MAIN_COMPARISONS)}, tambahan={len(EXTRA_COMPARISONS)}, "
+          f"urutan={len(ORDER_COMPARISONS)}")

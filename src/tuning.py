@@ -118,7 +118,8 @@ def run_grid(pipeline, grid, X, y, groups, seed, scoring=None, n_jobs=None):
 # =====================================================================
 # 4. TUNING SATU SKENARIO (SATU TAHAP ATAU BERTAHAP A/B/C)
 # =====================================================================
-def tune(X_train, y_train, groups_train, model_type, use_lof, use_smote, seed, class_weight=None):
+def tune(X_train, y_train, groups_train, model_type, use_lof, use_smote, seed, class_weight=None,
+         urutan=config.DEFAULT_URUTAN):
     """Tuning hyperparameter satu skenario pada satu outer train.
 
     Langkah flowchart: INNER SPLIT -> TUNING BERTAHAP A/B/C -> BEST HYPERPARAMETERS.
@@ -130,6 +131,7 @@ def tune(X_train, y_train, groups_train, model_type, use_lof, use_smote, seed, c
         use_smote    -> True = SMOTE ikut di semua tahap (parameter tetap)
         seed         -> seed inner fold
         class_weight -> diteruskan ke SVM (skenario T01)
+        urutan       -> "lof_smote" (bawaan) atau "smote_lof" (S13-S15), diteruskan ke build_pipeline
     Proses  :
         svm / knn -> satu tahap: grid LOF x model
         ens       -> Tahap A: LOF x SVM   -> simpan SVM terbaik
@@ -148,7 +150,7 @@ def tune(X_train, y_train, groups_train, model_type, use_lof, use_smote, seed, c
     grids = stage_grids(model_type, use_lof)
 
     def jalankan(nama_tahap, model):
-        pipe = build_pipeline(model, use_lof, use_smote)
+        pipe = build_pipeline(model, use_lof, use_smote, urutan=urutan)
         hasil = run_grid(pipe, grids[nama_tahap], X_train, y_train, groups_train, seed)
         hasil["pipeline"] = pipe            # pipeline yang dipakai tahap ini (belum di-fit)
         return hasil
@@ -184,15 +186,17 @@ def tune(X_train, y_train, groups_train, model_type, use_lof, use_smote, seed, c
 # =====================================================================
 # 5. PIPELINE FINAL
 # =====================================================================
-def make_final_pipeline(model_type, use_lof, use_smote, best_params, class_weight=None):
+def make_final_pipeline(model_type, use_lof, use_smote, best_params, class_weight=None,
+                        urutan=config.DEFAULT_URUTAN):
     """Bangun pipeline dengan hyperparameter terbaik hasil tune().
 
     Langkah flowchart: BEST HYPERPARAMETERS -> (dilatih ulang di outer train pada langkah 8).
 
-    Masukan : model_type, use_lof, use_smote, best_params (dari tune), class_weight (T01)
+    Masukan : model_type, use_lof, use_smote, best_params (dari tune), class_weight (T01),
+              urutan ("lof_smote" atau "smote_lof")
     Keluaran: Pipeline scaler -> lof -> smote -> clf yang BELUM di-fit.
     """
-    pipe = build_pipeline(make_model(model_type, class_weight=class_weight), use_lof, use_smote)
+    pipe = build_pipeline(make_model(model_type, class_weight=class_weight), use_lof, use_smote, urutan=urutan)
     return pipe.set_params(**best_params)
 
 
@@ -200,7 +204,7 @@ def make_final_pipeline(model_type, use_lof, use_smote, best_params, class_weigh
 # 6. UJI OTOMATIS (jalankan: python -m src.tuning)
 # =====================================================================
 def _run_tests():
-    """Uji a-h untuk inner loop dan tuning bertahap.
+    """Uji a-i untuk inner loop dan tuning bertahap (i: urutan SMOTE -> LOF).
 
     Masukan : tidak ada (load_clean_data, outer StratifiedGroupKFold seed 42, outer train fold pertama).
     Keluaran: True jika semua uji LULUS dan perkiraan waktu <= 12 jam. Hasil dicetak ke layar.
@@ -224,7 +228,7 @@ def _run_tests():
     def args_skenario(nama):
         s = config.SCENARIOS[nama]
         return dict(model_type=s["model"], use_lof=s["use_lof"], use_smote=s["use_smote"],
-                    class_weight=s.get("class_weight"))
+                    class_weight=s.get("class_weight"), urutan=s.get("urutan", config.DEFAULT_URUTAN))
 
     def tune_skenario(nama):
         t0 = time.perf_counter()
@@ -260,7 +264,7 @@ def _run_tests():
         "\n".join(contoh) + f"\nDicek {n_inner} inner fold (10 seed x 5 outer x 3 inner): "
         f"subjek sehat minimum di inner validation = {min_subj} ({min_baris} baris)")
 
-    # b. Jumlah kandidat 13 skenario
+    # b. Jumlah kandidat semua skenario di config.SCENARIOS
     harapan = {("ens", True): {"A": 640, "B": 100, "C": 180}, ("ens", False): {"A": 32, "B": 5, "C": 9},
                ("svm", True): {"tunggal": 640}, ("svm", False): {"tunggal": 32},
                ("knn", True): {"tunggal": 100}, ("knn", False): {"tunggal": 5}}
@@ -271,7 +275,7 @@ def _run_tests():
         ok_b &= ok
         baris.append(f"{nama:24} {s['model']:3} LOF={s['use_lof']!s:5} -> {n} total {sum(n.values())}"
                      f"{'' if ok else '  <-- TIDAK SESUAI'}")
-    cek("b", "Jumlah kandidat 13 skenario sesuai harapan", ok_b, "\n".join(baris))
+    cek("b", f"Jumlah kandidat {len(config.SCENARIOS)} skenario sesuai harapan", ok_b, "\n".join(baris))
 
     # c. S07: Tahap C memakai SVM dari A dan KNN dari B
     r07, t07_c = tune_skenario("S07_LOF_SMOTE_Ensemble")
@@ -316,7 +320,7 @@ def _run_tests():
         skor = []
         for itr, iva in make_inner_cv(seed).split(X_tr, y_tr, g_tr):
             p = make_final_pipeline(a["model_type"], a["use_lof"], a["use_smote"], best_params,
-                                    class_weight=a["class_weight"]).fit(X_tr[itr], y_tr[itr])
+                                    class_weight=a["class_weight"], urutan=a["urutan"]).fit(X_tr[itr], y_tr[itr])
             skor.append(balanced_accuracy_score(y_tr[iva], p.predict(X_tr[iva])))
         return float(np.mean(skor)), skor
 
@@ -341,7 +345,7 @@ def _run_tests():
     for nama, r in [("S07_LOF_SMOTE_Ensemble", r07), ("T01_LOF_SVM_ClassWeight", rT01)]:
         a = args_skenario(nama)
         p = make_final_pipeline(a["model_type"], a["use_lof"], a["use_smote"], r["best_params"],
-                                class_weight=a["class_weight"]).fit(X_tr, y_tr)
+                                class_weight=a["class_weight"], urutan=a["urutan"]).fit(X_tr, y_tr)
         pred = p.predict(X_te)
         proba = p.predict_proba(X_te)[:, list(p.classes_).index(1)]
         m = compute_metrics(y_te, pred, proba)
@@ -351,7 +355,7 @@ def _run_tests():
                      f"(TN {m['tn']}, FP {m['fp']}, FN {m['fn']}, TP {m['tp']})")
     cek("g", "make_final_pipeline S07 & T01: fit di outer train, predict di outer test", ok_g, "\n".join(baris))
 
-    # h. Waktu dan perkiraan total (13 skenario x 50 outer fold)
+    # h. Waktu dan perkiraan total (semua skenario x 50 outer fold)
     _, t01 = tune_skenario("S01_SVM")
     _, t02 = tune_skenario("S02_KNN")
     _, t07 = tune_skenario("S07_LOF_SMOTE_Ensemble")
@@ -370,6 +374,24 @@ def _run_tests():
         f"T01 {tT01:.1f} dtk\n"
         f"Asumsi: waktu sebanding jumlah kandidat; svm = S01/32 per kandidat, knn = S02/5, ens = S07/920.\n"
         + "\n".join(baris) + f"\nPERKIRAAN TOTAL: ~{total / 60:.0f} menit = ~{jam:.2f} jam (fit final di outer belum dihitung, kecil)")
+
+    # i. Urutan SMOTE -> LOF (S15): semua tahap dan pipeline final memakai urutan scaler, smote, lof, clf
+    r15, t15 = tune_skenario("S15_SMOTE_LOF_Ensemble")
+    a15 = args_skenario("S15_SMOTE_LOF_Ensemble")
+    urutan_tahap = {t: [n for n, _ in v["pipeline"].steps] for t, v in r15["tahap"].items()}
+    final15 = make_final_pipeline(a15["model_type"], a15["use_lof"], a15["use_smote"], r15["best_params"],
+                                  class_weight=a15["class_weight"], urutan=a15["urutan"])
+    m15, s15 = skor_manual("S15_SMOTE_LOF_Ensemble", r15["best_params"])
+    harus = ["scaler", "smote", "lof", "clf"]
+    ok_i = (a15["urutan"] == "smote_lof" and all(u == harus for u in urutan_tahap.values())
+            and [n for n, _ in final15.steps] == harus
+            and [v["n_kandidat"] for v in r15["tahap"].values()] == [640, 100, 180]
+            and abs(m15 - r15["best_score"]) <= 1e-9
+            and args_skenario("S07_LOF_SMOTE_Ensemble")["urutan"] == "lof_smote")
+    cek("i", "S15 (SMOTE -> LOF): urutan step benar di tahap A/B/C dan pipeline final; best_score bisa diulang",
+        ok_i, f"urutan per tahap: {urutan_tahap}\npipeline final: {[n for n, _ in final15.steps]}\n"
+        f"best_params: {r15['best_params']}\nbest_score tune {r15['best_score']:.10f} | manual {m15:.10f} "
+        f"| waktu {t15:.1f} dtk\nS07 tetap urutan: {args_skenario('S07_LOF_SMOTE_Ensemble')['urutan']}")
 
     n_lulus = sum(hasil.values())
     print(f"\nHasil: {n_lulus}/{len(hasil)} uji LULUS")

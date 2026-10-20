@@ -41,30 +41,47 @@
    - Tahap C: SVM & KNN dikunci dari A dan B, cari LOF + bobot voting (20×9 = 180). Total 920 (bukan 28.800).
    - Skenario tanpa LOF: grid LOF dilewati (32 / 5 / 9).
    - LOF final dan bobot diambil dari tahap C.
-8. **Metrik per outer fold:** balanced accuracy (UTAMA), accuracy, precision, recall (= sensitivity), specificity (TN/(TN+FP)), F1, ROC-AUC, serta TN/FP/FN/TP.
+8. **Metrik per outer fold:** balanced accuracy (UTAMA), accuracy, precision, recall (= sensitivity), specificity (TN/(TN+FP)), F1, ROC-AUC,
+   MCC (`matthews_corrcoef`) dan G-mean (√(recall × specificity)) — dua terakhir tambahan arahan dosen 2026-10-20 — serta TN/FP/FN/TP.
    Catat juga parameter terpilih, jumlah baris per kelas sebelum/sesudah LOF dan SMOTE, dan waktu jalan.
 9. **Uji statistik** (notebook 03): corrected resampled t-test (Nadeau-Bengio, versi repeated k-fold):
    `t = mean(d) / sqrt((1/(k*r) + n_test/n_train) * var(d))`, k=5, r=10, df = k*r - 1, d = selisih balanced accuracy per fold berpasangan.
    n_test/n_train = rata-rata ukuran fold. Koreksi **Holm** untuk 6 perbandingan utama, alpha 0.05.
+10. **Arahan dosen (2026-10-20):**
+   - **Judul TETAP** (tidak berubah).
+   - **Seluruh kombinasi harus lengkap** → tambah skenario urutan **SMOTE → LOF** (S13–S15), yaitu
+     StandardScaler → SMOTE → LOF → model. Di config: kunci `"urutan": "smote_lof"`; bila kunci tidak ada,
+     urutan bawaan `config.DEFAULT_URUTAN = "lof_smote"` (skenario lama tidak diubah).
+     `build_pipeline(..., urutan=...)`: nama step tetap (scaler/lof/smote/clf), hanya posisinya yang berubah.
+     Kolom baru di per_fold: `urutan`, `lof_dibuang_sintetis` (baris sintetis yang dibuang LOF; kosong untuk lof_smote).
+   - **Metrik tambahan: MCC dan G-mean** (ditaruh SETELAH 7 metrik lama). Untuk 13 skenario lama, kolom `mcc` dan
+     `g_mean` ditambahkan oleh `pipeline.update_metrics()` dari `predictions.csv` (tanpa melatih ulang; metrik lama
+     dicek identik, kolom lain tidak berubah).
+   - **`config.ORDER_COMPARISONS`**: S05 vs S13, S06 vs S14, S07 vs S15 → keluarga uji TERPISAH dengan koreksi Holm
+     sendiri (3 perbandingan) di notebook 03. `MAIN_COMPARISONS` dan `EXTRA_COMPARISONS` tidak berubah.
 
-## 12 skenario (+1 tambahan) — lihat `src/config.py` → `SCENARIOS`
-| Folder | LOF | SMOTE | Model |
-|---|---|---|---|
-| S01_SVM | ✗ | ✗ | SVM |
-| S02_KNN | ✗ | ✗ | KNN |
-| S03_LOF_SVM | ✓ | ✗ | SVM |
-| S04_LOF_KNN | ✓ | ✗ | KNN |
-| S05_LOF_SMOTE_SVM | ✓ | ✓ | SVM |
-| S06_LOF_SMOTE_KNN | ✓ | ✓ | KNN |
-| **S07_LOF_SMOTE_Ensemble** | ✓ | ✓ | Ensemble (model usulan) |
-| S08_Ensemble | ✗ | ✗ | Ensemble |
-| S09_LOF_Ensemble | ✓ | ✗ | Ensemble |
-| S10_SMOTE_SVM | ✗ | ✓ | SVM |
-| S11_SMOTE_KNN | ✗ | ✓ | KNN |
-| S12_SMOTE_Ensemble | ✗ | ✓ | Ensemble |
-| T01_LOF_SVM_ClassWeight | ✓ | ✗ | SVM `class_weight="balanced"` (pembanding S05) |
+## 15 skenario (+1 tambahan) — lihat `src/config.py` → `SCENARIOS`
+| Folder | LOF | SMOTE | Urutan | Model |
+|---|---|---|---|---|
+| S01_SVM | ✗ | ✗ | – | SVM |
+| S02_KNN | ✗ | ✗ | – | KNN |
+| S03_LOF_SVM | ✓ | ✗ | – | SVM |
+| S04_LOF_KNN | ✓ | ✗ | – | KNN |
+| S05_LOF_SMOTE_SVM | ✓ | ✓ | LOF → SMOTE | SVM |
+| S06_LOF_SMOTE_KNN | ✓ | ✓ | LOF → SMOTE | KNN |
+| **S07_LOF_SMOTE_Ensemble** | ✓ | ✓ | LOF → SMOTE | Ensemble (model usulan) |
+| S08_Ensemble | ✗ | ✗ | – | Ensemble |
+| S09_LOF_Ensemble | ✓ | ✗ | – | Ensemble |
+| S10_SMOTE_SVM | ✗ | ✓ | – | SVM |
+| S11_SMOTE_KNN | ✗ | ✓ | – | KNN |
+| S12_SMOTE_Ensemble | ✗ | ✓ | – | Ensemble |
+| S13_SMOTE_LOF_SVM | ✓ | ✓ | SMOTE → LOF | SVM (arahan dosen 2026-10-20) |
+| S14_SMOTE_LOF_KNN | ✓ | ✓ | SMOTE → LOF | KNN (arahan dosen 2026-10-20) |
+| S15_SMOTE_LOF_Ensemble | ✓ | ✓ | SMOTE → LOF | Ensemble (arahan dosen 2026-10-20) |
+| T01_LOF_SVM_ClassWeight | ✓ | ✗ | – | SVM `class_weight="balanced"` (pembanding S05) |
 
 **6 perbandingan utama:** S08 vs S09, S12 vs S07 (pengaruh LOF); S08 vs S12, S09 vs S07 (pengaruh SMOTE); S07 vs S05, S07 vs S06 (ensemble vs model tunggal). Tambahan: S05 vs T01.
+**3 perbandingan urutan (`ORDER_COMPARISONS`, Holm sendiri):** S05 vs S13, S06 vs S14, S07 vs S15.
 
 ## Struktur folder
 ```
@@ -75,16 +92,17 @@ TA_MODEL/
 ├── src/                              ← fungsi (.py), di-import oleh notebook
 │   ├── config.py        ✅ SELESAI (semua pengaturan)
 │   ├── data.py          ✅ SELESAI: extract_subject(), load_clean_data() → X, y, groups, feature_names
-│   ├── preprocessing.py ✅ SELESAI: LOF sampler, SMOTE adaptif, build_pipeline(), resampling_summary()
+│   ├── preprocessing.py ✅ SELESAI: LOF sampler, SMOTE adaptif, build_pipeline(urutan=...), resampling_summary()
 │   ├── models.py        ✅ SELESAI: make_svm(), make_knn(), make_ensemble(), make_model()
 │   ├── tuning.py        ✅ SELESAI: make_inner_cv(), run_grid(), tune() A/B/C, make_final_pipeline()
-│   ├── evaluation.py    ✅ SELESAI: compute_metrics(), summarize_folds(), METRIC_NAMES, METRIC_LABELS
-│   └── pipeline.py      ✅ SELESAI: run_scenario(): repeat 10x + outer loop, load_results()
+│   ├── evaluation.py    ✅ SELESAI: compute_metrics() (+MCC, G-mean), summarize_folds(), metrics_from_predictions(),
+│   │                       METRIC_NAMES (= METRIC_NAMES_LAMA + METRIC_NAMES_BARU), METRIC_LABELS
+│   └── pipeline.py      ✅ SELESAI: run_scenario(): repeat 10x + outer loop, load_results(), update_metrics()
 ├── notebooks/
 │   ├── 01_data_cleaning.ipynb   ← load, cek, ekstrak subjek, simpan ke processed
 │   ├── 02_eda.ipynb             ← deskriptif saja (Tabel 3.2, Gambar 3.2, IQR, korelasi)
 │   └── 03_perbandingan.ipynb    ← gabung hasil, mean±std, uji statistik, grafik
-├── experiments/S01..S12, T01/
+├── experiments/S01..S15, T01/
 │   ├── run.ipynb        ← panggil run_scenario(**config.SCENARIOS["<nama folder>"])
 │   └── results/         ← per_fold.csv, best_params, dll.
 └── results/             ← hasil gabungan untuk Bab 4
@@ -143,10 +161,16 @@ TA_MODEL/
    - **10a ✅ Notebook run dibuat** (2026-10-20): 13 `run.ipynb` berstruktur sama (17 cell, beda hanya `SCENARIO`),
      memanggil `run_scenario(SCENARIO)` (resume=True). Diuji penuh hanya di S01_SVM: 50 baris, predictions 1950 baris,
      bal. acc 0,6563 ± 0,1988, ±57 detik. `experiments/S01_SVM/results/` kini berisi hasil S01 (belum di-commit).
-   - **10b ⬜ Menjalankan semua skenario: belum.** Perintah per skenario (dari folder TA_MODEL, PowerShell):
+   - **10b ✅ 13 skenario awal dijalankan** (commit `3cc1ed5`). Perintah per skenario (dari folder TA_MODEL, PowerShell):
      `.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experiments\<SKENARIO>\run.ipynb`
      (pesan `KeyError ... joblib_memmapping_folder` di akhir adalah noise joblib di Windows, hasil tetap benar;
      cek exit code 0 dan cell "LENGKAP")
+   - **10c ✅ Arahan dosen 2026-10-20** (belum di-commit): S13–S15 (SMOTE → LOF) dijalankan, masing-masing 50 fold
+     (S13 19,4 mnt, S14 2,5 mnt, S15 30,2 mnt; urutan SMOTE → LOF ±3x lebih lambat). Kolom `mcc` & `g_mean`
+     ditambahkan ke 13 skenario lama lewat `update_metrics` (metrik lama identik, kolom lain identik dengan git HEAD).
+     13 notebook lama dieksekusi ulang (resume, tidak ada fold dihitung, metadata.json lama tidak berubah).
+     Fold identik di ke-16 skenario. Uji: preprocessing 13/13, models 8/8, evaluation 10/10, tuning 9/9, pipeline 10/10.
+     Perilaku baru `run_scenario`: bila semua fold sudah ada, tidak ada file yang ditulis (metadata run asli utuh).
 11. `notebooks/03_perbandingan.ipynb`: mean±std, uji statistik + Holm, boxplot, frekuensi parameter
 12. Rapikan: `pip freeze > requirements.txt`, README, commit & push, cek hasil bisa direproduksi
 
