@@ -23,7 +23,10 @@ import warnings
 import numpy as np
 import sklearn
 from packaging.version import Version
+from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import VotingClassifier
+from sklearn.model_selection import StratifiedKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 
@@ -57,7 +60,52 @@ if _ENV_FILTER not in os.environ.get("PYTHONWARNINGS", ""):
 # =====================================================================
 # 1. SVM
 # =====================================================================
-def make_svm(C=1.0, gamma="scale", kernel="rbf", class_weight=None):
+class CalibratedSVC(ClassifierMixin, BaseEstimator):
+    """SVM dengan probabilitas dari CalibratedClassifierCV (versi 2).
+
+    Langkah flowchart: TRAIN SVM (+ Platt scaling).
+
+    Kenapa ada: di banyak fold, probabilitas SVC(probability=True) bawaan libsvm hampir konstan
+    di 0,5 atau terbalik, padahal skor keputusannya baik (experiments_v2/KEPUTUSAN_PERBAIKAN.md).
+
+    Cara kerja:
+        - Platt scaling (sigmoid) dicocokkan pada skor keputusan out-of-fold dari
+          StratifiedKFold(n_folds_kalibrasi, shuffle=True, random_state), lalu dipasang
+          pada satu SVC yang dilatih di seluruh data latih (ensemble=False).
+        - predict() memakai tanda skor keputusan SVC tersebut, sama seperti SVC biasa.
+        - predict_proba() memakai sigmoid hasil kalibrasi.
+    Nama parameter sama dengan SVC (C, gamma, kernel, class_weight), jadi grid tidak berubah.
+    """
+
+    def __init__(self, C=1.0, gamma="scale", kernel="rbf", class_weight=None,
+                 n_folds_kalibrasi=5, random_state=None):
+        self.C = C
+        self.gamma = gamma
+        self.kernel = kernel
+        self.class_weight = class_weight
+        self.n_folds_kalibrasi = n_folds_kalibrasi
+        self.random_state = random_state
+
+    def fit(self, X, y):
+        svc = SVC(C=self.C, gamma=self.gamma, kernel=self.kernel, class_weight=self.class_weight,
+                  random_state=self.random_state)
+        cv = StratifiedKFold(n_splits=self.n_folds_kalibrasi, shuffle=True, random_state=self.random_state)
+        self.kalibrator_ = CalibratedClassifierCV(svc, method="sigmoid", cv=cv, ensemble=False).fit(X, y)
+        self.svc_ = self.kalibrator_.calibrated_classifiers_[0].estimator   # SVC di seluruh data latih
+        self.classes_ = self.kalibrator_.classes_
+        return self
+
+    def decision_function(self, X):
+        return self.svc_.decision_function(X)
+
+    def predict(self, X):
+        return self.svc_.predict(X)
+
+    def predict_proba(self, X):
+        return self.kalibrator_.predict_proba(X)
+
+
+def make_svm(C=1.0, gamma="scale", kernel="rbf", class_weight=None, metode=None):
     """Buat model SVM.
 
     Langkah flowchart: TRAIN SVM.
@@ -67,11 +115,18 @@ def make_svm(C=1.0, gamma="scale", kernel="rbf", class_weight=None):
         gamma        -> jangkauan pengaruh satu titik ("scale", "auto", atau angka)
         kernel       -> "rbf" atau "linear"
         class_weight -> None (biasa) atau "balanced" (dipakai skenario T01)
-    Keluaran: SVC(probability=True) dengan random_state dari config.
-              probability=True wajib karena soft voting memakai probabilitas.
+        metode       -> "kalibrasi" (v2) atau "libsvm" (v1); default config.SVM_PROBA
+    Keluaran: model SVM yang bisa memberi probabilitas (wajib untuk soft voting).
+              "kalibrasi" -> CalibratedSVC; "libsvm" -> SVC(probability=True).
     """
-    return SVC(C=C, gamma=gamma, kernel=kernel, class_weight=class_weight,
-               probability=True, random_state=config.RANDOM_STATE)
+    metode = config.SVM_PROBA if metode is None else metode
+    if metode == "kalibrasi":
+        return CalibratedSVC(C=C, gamma=gamma, kernel=kernel, class_weight=class_weight,
+                             n_folds_kalibrasi=config.N_FOLDS_KALIBRASI, random_state=config.RANDOM_STATE)
+    if metode == "libsvm":
+        return SVC(C=C, gamma=gamma, kernel=kernel, class_weight=class_weight,
+                   probability=True, random_state=config.RANDOM_STATE)
+    raise ValueError(f"metode {metode!r} tidak dikenal. Pilih 'kalibrasi' atau 'libsvm'.")
 
 
 # =====================================================================

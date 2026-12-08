@@ -25,6 +25,8 @@ DATA_RAW = ROOT_DIR / "data" / "raw" / "Data_set_justin.csv"            # data a
 DATA_CLEAN = ROOT_DIR / "data" / "processed" / "parkinsons_clean.csv"   # data + kolom subject
 RESULTS_DIR = ROOT_DIR / "results"                                      # hasil gabungan untuk Bab 4
 EXPERIMENTS_DIR = ROOT_DIR / "experiments"                              # folder S01..S12 dan T01
+EXPERIMENTS_V2_DIR = ROOT_DIR / "experiments_v2"                       # hasil v2 (probabilitas SVM dikalibrasi)
+RESULTS_V2_DIR = ROOT_DIR / "results_v2"                                # hasil gabungan v2
 
 
 # =====================================================================
@@ -62,6 +64,12 @@ REPEAT_SEEDS = [RANDOM_STATE + i for i in range(N_REPEATS)]   # 42, 43, ..., 51 
 N_OUTER_FOLDS = 5                                             # outer loop: mengukur performa akhir
 N_INNER_FOLDS = 3                                             # inner loop: memilih hyperparameter
 SCORING = "balanced_accuracy"                                 # kriteria pilih hyperparameter (bukan accuracy)
+
+# Metode probabilitas SVM (lihat experiments_v2/KEPUTUSAN_PERBAIKAN.md)
+#   "kalibrasi" -> v2: CalibratedClassifierCV(sigmoid, StratifiedKFold 5, ensemble=False)
+#   "libsvm"    -> v1: SVC(probability=True), dipakai untuk mereproduksi hasil lama
+SVM_PROBA = "kalibrasi"
+N_FOLDS_KALIBRASI = 5
 N_JOBS = -1                                                   # pakai semua core CPU
 
 
